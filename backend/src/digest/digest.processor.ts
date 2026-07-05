@@ -3,12 +3,11 @@ import { Logger } from '@nestjs/common';
 import { Job } from 'bullmq';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
-
-export const DAILY_DIGEST_QUEUE = 'daily-digest';
+import { DAILY_DIGEST_QUEUE } from './digest.constants';
 
 @Processor(DAILY_DIGEST_QUEUE)
-export class DailyDigestProcessor extends WorkerHost {
-  private readonly logger = new Logger(DailyDigestProcessor.name);
+export class DigestProcessor extends WorkerHost {
+  private readonly logger = new Logger(DigestProcessor.name);
 
   constructor(
     private notificationsService: NotificationsService,

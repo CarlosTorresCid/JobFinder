@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { BullModule } from '@nestjs/bullmq';
+import { ScheduleModule } from '@nestjs/schedule';
+
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { ProfilesModule } from './profiles/profiles.module';
@@ -12,23 +14,34 @@ import { ApplicationsModule } from './applications/applications.module';
 import { ScoringModule } from './scoring/scoring.module';
 import { IngestionModule } from './ingestion/ingestion.module';
 import { NotificationsModule } from './notifications/notifications.module';
-import { WorkersModule } from './workers/workers.module';
+import { DigestModule } from './digest/digest.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    ThrottlerModule.forRoot([{ ttl: 60000, limit: 60 }]),
+
+    ScheduleModule.forRoot(),
+
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 60,
+      },
+    ]),
+
     BullModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
         connection: {
-          host: configService.get('REDIS_HOST', 'localhost'),
+          host: configService.get('REDIS_HOST', '127.0.0.1'),
           port: configService.get<number>('REDIS_PORT', 6379),
         },
       }),
       inject: [ConfigService],
     }),
+
     PrismaModule,
+
     AuthModule,
     ProfilesModule,
     JobOffersModule,
@@ -38,7 +51,7 @@ import { WorkersModule } from './workers/workers.module';
     ScoringModule,
     IngestionModule,
     NotificationsModule,
-    WorkersModule,
+    DigestModule,
   ],
 })
 export class AppModule {}
